@@ -1,0 +1,31 @@
+{
+  "name": "mercury-ai",
+  "version": "1.0.0",
+  "description": "Mercury AI Sales Intelligence Engine",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "ai",
+    "gemini",
+    "marketplace",
+    "n8n",
+    "mercury"
+  ],
+  "author": "Javad",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^2.10.0",
+    "axios": "^1.18.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^4.21.2",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
