@@ -1,4 +1,7 @@
-const { getHistory } = require("../database/history.repository");
+const {
+    saveAnalysis,
+    getHistory,
+} = require("../database/history.repository");
 
 async function history() {
     return await getHistory();
@@ -6,4 +9,5 @@ async function history() {
 
 module.exports = {
     history,
+    saveAnalysis,
 };
