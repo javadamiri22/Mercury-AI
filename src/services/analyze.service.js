@@ -2,16 +2,27 @@ const { analyzeProduct } = require("../ai/gemini.service");
 const { saveAnalysis } = require("../database/analysis.repository");
 
 async function analyze(data) {
-    const result = JSON.parse(await analyzeProduct(data));
+  const raw = await analyzeProduct(data);
 
-    const id = await saveAnalysis(data, result);
+  console.log("RAW GEMINI:", raw);
 
-    return {
-        id,
-        ...result
-    };
+  let result;
+
+  try {
+    result = JSON.parse(raw);
+  } catch (err) {
+    console.error("JSON PARSE ERROR:", err);
+    throw new Error("Gemini returned invalid JSON");
+  }
+
+  const id = await saveAnalysis(data, result);
+
+  return {
+    id,
+    ...result,
+  };
 }
 
 module.exports = {
-    analyze
+  analyze,
 };

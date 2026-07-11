@@ -1,21 +1,41 @@
+const { ZodError } = require("zod");
+const { analyzeSchema } = require("../validators/analyze.validator");
 const { analyze } = require("../services/analyze.service");
+const response = require("../utils/response");
 
 async function analyzeController(req, res) {
-    try {
-        const result = await analyze(req.body);
+  try {
+    console.log("📥 Analyze request received");
 
-        res.json({
-            success: true,
-            data: result
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            error: error.message
-        });
+    const validatedData = analyzeSchema.parse(req.body);
+
+    const result = await analyze(validatedData);
+
+    return response.success(
+      res,
+      result,
+      "Analysis completed successfully"
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    if (error instanceof ZodError) {
+      return response.error(
+        res,
+        error.issues[0].message,
+        400
+      );
     }
+
+    return response.error(
+      res,
+      error.message || "Internal Server Error",
+      500
+    );
+  }
 }
 
 module.exports = {
-    analyzeController
+  analyzeController,
 };

@@ -1,40 +1,30 @@
 const { GoogleGenAI } = require("@google/genai");
 
+const {
+  buildMarketplacePrompt,
+} = require("./prompt/marketplace.prompt");
+
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-async function analyzeProduct(data) {
-  const prompt = `
-You are a professional marketplace analyst.
+// ===== DEBUG =====
+console.log("================================");
+console.log("Gemini Service Loaded");
+console.log("API KEY EXISTS:", !!process.env.GEMINI_API_KEY);
 
-Analyze the following marketplace listing.
-
-Product:
-${data.product_name}
-
-Price:
-${data.price}
-
-City:
-${data.city}
-
-IMPORTANT:
-Return ONLY valid JSON.
-Do NOT use markdown.
-Do NOT wrap the response inside \`\`\`.
-
-Example:
-
-{
-  "opportunity_score": 85,
-  "recommended_price": 29500000,
-  "demand": "High",
-  "best_city": "Tehran",
-  "publish": true,
-  "reasoning": "Demand is high and price is competitive."
+if (process.env.GEMINI_API_KEY) {
+  console.log(
+    "API KEY PREFIX:",
+    process.env.GEMINI_API_KEY.substring(0, 8) + "..."
+  );
 }
-`;
+
+console.log("================================");
+// =================
+
+async function analyzeProduct(data) {
+  const prompt = buildMarketplacePrompt(data);
 
   try {
     const response = await ai.models.generateContent({
@@ -55,16 +45,13 @@ Example:
     console.log("=====================================");
 
     return text;
-
   } catch (error) {
     console.error("========== GEMINI ERROR ==========");
 
+    console.error("Status:", error.status);
+
     if (error.message) {
       console.error(error.message);
-    }
-
-    if (error.status) {
-      console.error("Status:", error.status);
     }
 
     if (error.response) {
