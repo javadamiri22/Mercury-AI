@@ -1,60 +1,73 @@
-const {
-  analyzeProduct,
-} = require("../ai/gemini.service");
-
-const {
-  pricingAgent,
-} = require("../agents");
-
-
-const {
-  saveAnalysis,
-} = require("./history.service");
-
+const { runAgents } = require("../orchestrator/agent.orchestrator");
+const { analyzeProduct } = require("../ai/gemini.service");
+const { saveAnalysis } = require("../database/history.repository");
 
 async function analyze(data) {
 
-  console.log("🤖 Running Pricing Agent...");
+    console.log("📥 Analyze request received");
 
-  const pricing = await pricingAgent(data);
+    // =========================
+    // Run All Specialized Agents
+    // =========================
+    const agents = await runAgents(data);
 
-  console.log("💰 Pricing Result:", pricing);
+    // =========================
+    // Run Main Orchestrator AI
+    // =========================
+    const orchestrator = await analyzeProduct(data);
 
+    console.log("========== ORCHESTRATOR ==========");
+    console.dir(orchestrator, { depth: null });
+    console.log("==================================");
 
-  const raw = await analyzeProduct(data);
+    // =========================
+    // Standard Response Structure
+    // =========================
+    const finalResult = {
+        summary: orchestrator.summary,
+        reasoning: orchestrator.reasoning,
 
-  console.log("🔥 RAW GEMINI:", raw);
+        agents: {
+            pricing: agents.pricing_agent,
+            market: agents.market_agent,
+            listing: agents.listing_agent,
+        },
 
+        metadata: {
+            version: "0.1.0",
+            engine: "Mercury AI",
+            analyzed_at: new Date().toISOString(),
+        },
+    };
 
-  let result;
+    console.log("========== FINAL RESULT ==========");
+    console.dir(finalResult, { depth: null });
+    console.log("==================================");
 
-  try {
-    result = JSON.parse(raw);
+    const id = await saveAnalysis(data, {
+        summary: finalResult.summary,
+        reasoning: finalResult.reasoning,
 
-  } catch (err) {
+        pricing: {
+            recommended_price:
+                finalResult.agents.pricing.recommended_price,
+        },
 
-    console.error("❌ JSON PARSE ERROR:", err);
+        market: {
+            demand:
+                finalResult.agents.market.demand_level,
 
-    throw new Error("Gemini returned invalid JSON");
-  }
+            best_city:
+                finalResult.agents.market.best_city,
+        },
+    });
 
-
-  result.pricing_agent = pricing;
-
-
-  const id = await saveAnalysis(
-    data,
-    result
-  );
-
-
-  return {
-    id,
-    ...result,
-  };
+    return {
+        id,
+        ...finalResult,
+    };
 }
 
-
 module.exports = {
-  analyze,
+    analyze,
 };

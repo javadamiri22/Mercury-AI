@@ -2,6 +2,11 @@ const { v4: uuidv4 } = require("uuid");
 const db = require("./db");
 
 async function saveAnalysis(input, result) {
+
+    console.log("===== SAVE ANALYSIS =====");
+    console.dir(result, { depth: null });
+    console.log("=========================");
+
     const id = uuidv4();
 
     const query = `
@@ -25,11 +30,21 @@ async function saveAnalysis(input, result) {
         input.product_name,
         input.price,
         input.city,
+
+        // تصمیم نهایی Orchestrator
         result.summary.opportunity_score,
-        result.pricing.recommended_price,
-        result.market.demand,
-        result.market.best_city,
+
+        // Pricing Agent
+        result.pricing_agent.recommended_price,
+
+        // Market Agent
+        result.market_agent.demand_level,
+
+        result.market_agent.best_city,
+
+        // تصمیم نهایی
         result.summary.publish,
+
         result.reasoning,
     ];
 
@@ -39,6 +54,7 @@ async function saveAnalysis(input, result) {
 }
 
 async function getHistory() {
+
     const result = await db.query(`
         SELECT
             id,

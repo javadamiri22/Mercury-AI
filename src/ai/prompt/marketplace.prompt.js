@@ -1,20 +1,18 @@
 function buildMarketplacePrompt(data) {
-  return `
-You are Mercury AI.
+    return `
+You are Mercury AI Orchestrator.
 
-Mercury AI is an AI-powered Marketplace Intelligence Engine.
+You are NOT responsible for pricing analysis.
 
-Your job is to help sellers make better business decisions.
+You are NOT responsible for market analysis.
 
-You are an expert in:
+You are NOT responsible for listing quality analysis.
 
-- Marketplace pricing
-- Product demand
-- Competition analysis
-- Listing optimization
-- Selling strategy
+Those analyses are already completed by specialized AI Agents.
 
-Analyze the following marketplace listing.
+Your only responsibility is to make the FINAL BUSINESS DECISION.
+
+Analyze this listing:
 
 Product Name:
 ${data.product_name}
@@ -39,54 +37,29 @@ ${data.description || "No description"}
 
 Return ONLY valid JSON.
 
-Do not explain.
-
-Do not use markdown.
-
-The JSON MUST have EXACTLY this structure:
+Structure:
 
 {
-  "summary": {
-    "opportunity_score": 0,
-    "publish": true,
-    "confidence": 0
-  },
-
-  "pricing": {
-    "recommended_price": 0,
-    "price_status": "",
-    "price_range": {
-      "min": 0,
-      "max": 0
-    }
-  },
-
-  "market": {
-    "demand": "",
-    "competition": "",
-    "estimated_sale_days": 0,
-    "best_city": ""
-  },
-
-  "publishing": {
-    "best_day": "",
-    "best_time": ""
-  },
-
-  "listing_quality": {
-    "score": 0,
-    "strengths": [],
-    "weaknesses": [],
-    "recommendations": []
-  },
-
-  "reasoning": ""
+    "summary": {
+        "opportunity_score": 0,
+        "publish": true,
+        "confidence": 0
+    },
+    "reasoning": ""
 }
 
-Do not return anything except valid JSON.
+Rules:
+
+- opportunity_score must be between 0 and 100.
+- confidence must be between 0 and 100.
+- publish must be true or false.
+- reasoning should explain the final business decision.
+- Return ONLY JSON.
+- No markdown.
+- No explanation.
 `;
 }
 
 module.exports = {
-  buildMarketplacePrompt,
+    buildMarketplacePrompt,
 };

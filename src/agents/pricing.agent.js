@@ -1,16 +1,15 @@
-const { GoogleGenAI } = require("@google/genai");
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-});
-
+const { generateAI } = require("../ai/ai.gateway");
 
 async function pricingAgent(data) {
+
+    console.log("🤖 Running Pricing Agent...");
 
     const prompt = `
 You are Mercury AI Pricing Agent.
 
-Analyze product price.
+Your job is to analyze marketplace product pricing.
+
+Analyze:
 
 Product:
 ${data.product_name}
@@ -18,44 +17,62 @@ ${data.product_name}
 Category:
 ${data.category || "Unknown"}
 
+Brand:
+${data.brand || "Unknown"}
+
+Condition:
+${data.condition || "Unknown"}
+
 Current Price:
 ${data.price}
 
 City:
 ${data.city}
 
-Return ONLY JSON.
+Return ONLY valid JSON.
 
 Structure:
 
 {
- "recommended_price":0,
- "min_price":0,
- "max_price":0,
- "status":"",
- "reasoning":""
+    "recommended_price":0,
+    "min_price":0,
+    "max_price":0,
+    "status":"",
+    "reasoning":""
 }
 
-No markdown.
+Rules:
+
+- Consider local market.
+- Consider condition.
+- Consider demand.
+- Return ONLY JSON.
 `;
 
-    const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-    });
+    try {
 
+        const text = await generateAI(prompt);
 
-    let text = response.text;
+        const result = JSON.parse(text);
 
-    text = text
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
+        console.log("💰 Pricing Result:");
+        console.dir(result, { depth: null });
 
+        return result;
 
-    return JSON.parse(text);
+    } catch (error) {
+
+        console.error("Pricing Agent Error:", error);
+
+        return {
+            recommended_price: data.price || 0,
+            min_price: 0,
+            max_price: 0,
+            status: "Unknown",
+            reasoning: "Pricing Agent failed"
+        };
+    }
 }
-
 
 module.exports = {
     pricingAgent,
