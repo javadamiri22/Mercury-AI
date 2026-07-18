@@ -1,56 +1,55 @@
 const { pricingAgent } = require("../agents/pricing.agent");
 const { runMarketAgent } = require("../agents/market.agent");
 const { listingAgent } = require("../agents/listing.agent");
+const { contentAgent } = require("../agents/content.agent");
+const { publishingAgent } = require("../agents/publishing.agent");
 
 async function runAgents(data) {
 
     console.log("================================");
-    console.log("🚀 Agent Orchestrator Started");
+    console.log("🚀 Mercury AI Agent Orchestrator");
     console.log("================================");
+
+    const agents = {};
 
     // =========================
     // Pricing Agent
     // =========================
-    console.log("🤖 Running Pricing Agent...");
-
-    const pricingResult = await pricingAgent(data);
-
-    console.log("💰 Pricing Result");
-    console.dir(pricingResult, { depth: null });
-
+    console.log("🤖 Pricing Agent...");
+    agents.pricing_agent = await pricingAgent(data);
 
     // =========================
     // Market Agent
     // =========================
-    console.log("📊 Running Market Agent...");
-
-    const marketResult = await runMarketAgent(data);
-
-    console.log("📈 Market Result");
-    console.dir(marketResult, { depth: null });
-
+    console.log("📊 Market Agent...");
+    agents.market_agent = await runMarketAgent(data);
 
     // =========================
     // Listing Agent
     // =========================
-    console.log("📝 Running Listing Agent...");
+    console.log("📝 Listing Agent...");
+    agents.listing_agent = await listingAgent(data);
 
-    const listingResult = await listingAgent(data);
+    // =========================
+    // Content Agent
+    // =========================
+    console.log("✍️ Content Agent...");
+    agents.content_agent = await contentAgent(data);
 
-    console.log("📄 Listing Result");
-    console.dir(listingResult, { depth: null });
-
+    // =========================
+    // Publishing Agent
+    // =========================
+    console.log("📤 Publishing Agent...");
+    agents.publishing_agent = await publishingAgent(
+        data,
+        agents
+    );
 
     console.log("================================");
-    console.log("✅ Agent Orchestrator Finished");
+    console.log("✅ All Agents Finished");
     console.log("================================");
 
-
-    return {
-        pricing_agent: pricingResult,
-        market_agent: marketResult,
-        listing_agent: listingResult,
-    };
+    return agents;
 }
 
 module.exports = {

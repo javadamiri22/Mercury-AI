@@ -3,10 +3,6 @@ const db = require("./db");
 
 async function saveAnalysis(input, result) {
 
-    console.log("===== SAVE ANALYSIS =====");
-    console.dir(result, { depth: null });
-    console.log("=========================");
-
     const id = uuidv4();
 
     const query = `
@@ -31,21 +27,17 @@ async function saveAnalysis(input, result) {
         input.price,
         input.city,
 
-        // تصمیم نهایی Orchestrator
-        result.summary.opportunity_score,
+        result.summary?.opportunity_score ?? 0,
 
-        // Pricing Agent
-        result.pricing_agent.recommended_price,
+        result.pricing?.recommended_price ?? 0,
 
-        // Market Agent
-        result.market_agent.demand_level,
+        result.market?.demand ?? "Unknown",
 
-        result.market_agent.best_city,
+        result.market?.best_city ?? input.city,
 
-        // تصمیم نهایی
-        result.summary.publish,
+        result.summary?.publish ?? false,
 
-        result.reasoning,
+        result.reasoning ?? "",
     ];
 
     await db.query(query, values);

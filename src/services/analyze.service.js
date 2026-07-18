@@ -7,7 +7,7 @@ async function analyze(data) {
     console.log("📥 Analyze request received");
 
     // =========================
-    // Run All Specialized Agents
+    // Run All Agents
     // =========================
     const agents = await runAgents(data);
 
@@ -21,23 +21,24 @@ async function analyze(data) {
     console.log("==================================");
 
     // =========================
-    // Standard Response Structure
+    // Final Result
     // =========================
     const finalResult = {
+
         summary: orchestrator.summary,
+
         reasoning: orchestrator.reasoning,
 
-        agents: {
-            pricing: agents.pricing_agent,
-            market: agents.market_agent,
-            listing: agents.listing_agent,
-        },
+        agents,
+
+        publish_ready: agents.publishing_agent,
 
         metadata: {
-            version: "0.1.0",
             engine: "Mercury AI",
-            analyzed_at: new Date().toISOString(),
-        },
+            version: "0.2.0",
+            analyzed_at: new Date().toISOString()
+        }
+
     };
 
     console.log("========== FINAL RESULT ==========");
@@ -45,27 +46,34 @@ async function analyze(data) {
     console.log("==================================");
 
     const id = await saveAnalysis(data, {
+
         summary: finalResult.summary,
+
         reasoning: finalResult.reasoning,
 
         pricing: {
             recommended_price:
-                finalResult.agents.pricing.recommended_price,
+                agents.pricing_agent.recommended_price
         },
 
         market: {
             demand:
-                finalResult.agents.market.demand_level,
+                agents.market_agent.demand_level,
 
             best_city:
-                finalResult.agents.market.best_city,
-        },
+                agents.market_agent.best_city
+        }
+
     });
 
     return {
+
         id,
-        ...finalResult,
+
+        ...finalResult
+
     };
+
 }
 
 module.exports = {
