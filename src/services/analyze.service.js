@@ -1,6 +1,7 @@
 const { runAgents } = require("../orchestrator/agent.orchestrator");
 const { analyzeProduct } = require("../ai/gemini.service");
 const { saveAnalysis } = require("../database/history.repository");
+const { publishListing } = require("./publishing.service");
 
 async function analyze(data) {
 
@@ -12,13 +13,14 @@ async function analyze(data) {
     const agents = await runAgents(data);
 
     // =========================
-    // Run Main Orchestrator AI
+    // Run Main AI
     // =========================
     const orchestrator = await analyzeProduct(data);
 
-    console.log("========== ORCHESTRATOR ==========");
-    console.dir(orchestrator, { depth: null });
-    console.log("==================================");
+    // =========================
+    // Publish Pipeline
+    // =========================
+    const publishResult = await publishListing(agents);
 
     // =========================
     // Final Result
@@ -31,19 +33,15 @@ async function analyze(data) {
 
         agents,
 
-        publish_ready: agents.publishing_agent,
+        publish: publishResult,
 
         metadata: {
             engine: "Mercury AI",
-            version: "0.2.0",
+            version: "0.3.0",
             analyzed_at: new Date().toISOString()
         }
 
     };
-
-    console.log("========== FINAL RESULT ==========");
-    console.dir(finalResult, { depth: null });
-    console.log("==================================");
 
     const id = await saveAnalysis(data, {
 
